@@ -36,7 +36,7 @@ func init() {
 		ID:          "QS013",
 		Name:        "port-published-all-interfaces",
 		Summary:     "A port is published on all host interfaces.",
-		Rationale:   "A published port without a host IP listens on every interface. Rootful Podman publishes through its own firewall rules and can bypass the host firewall, so a service meant to sit behind a reverse proxy or a tunnel ends up reachable directly from the network.",
+		Rationale:   "A published port without a host IP listens on every interface, so a service meant to sit behind a reverse proxy or a tunnel can be reached directly from the network. Container engines add their own packet-filter rules for published ports; for Docker these are documented to bypass firewall front-ends such as UFW, so do not rely on the host firewall to close the port.",
 		Remediation: "Bind to loopback when the service sits behind a reverse proxy or Cloudflare Tunnel: `PublishPort=127.0.0.1:8080:80`. If the port is meant to be public, suppress this rule with a reason.",
 		Severity:    Note,
 		Kinds:       []Kind{container, pod, kube},

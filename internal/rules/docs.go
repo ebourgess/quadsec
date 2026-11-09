@@ -63,6 +63,9 @@ func DocPage(r Rule) string {
 			fmt.Fprintf(&b, "- <%s>\n", ref)
 		}
 	}
+	if r.Check != nil {
+		b.WriteString("\nWhat this rule is based on, and which parts are quadsec's own judgment, is documented in [SOURCES.md](../SOURCES.md).\n")
+	}
 	return strings.TrimRight(b.String(), "\n") + "\n"
 }
 

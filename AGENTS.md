@@ -17,6 +17,7 @@ go run ./cmd/quadsec examples/good.container                  # exit 0, no findi
 
 - Rule metadata or `internal/rules/docs/QSxxx.txt` changed: `go generate ./...` (rewrites `docs/rules/*.md` and the README table), then `go test ./... -update` (rewrites `testdata/golden/`).
 - Every rule needs at least 2 bad and 2 good fixtures in `testdata/rules/QSxxx/{bad,good}/`. A `# want: QSxxx` comment asserts a finding on the next line.
+- Update `docs/SOURCES.md` in the same commit: cite only documents you actually fetched, and list anything else as quadsec's judgment.
 - Rule IDs are permanent; retire a rule with `Deprecated: true`.
 - Messages must never contain a secret value.
 
