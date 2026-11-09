@@ -11,7 +11,7 @@ func init() {
 		Remediation: "Set `Memory=` in `[Container]` (for example `Memory=512m`) or `MemoryMax=` in `[Service]`.",
 		Severity:    Note,
 		Kinds:       []Kind{container},
-		Refs:        []string{refQuadlet, "https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html"},
+		Refs:        []string{quadletRef("memory"), "https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html"},
 		Check: func(s *quadlet.Spec) []Finding {
 			if len(s.Get("memory")) > 0 {
 				return nil

@@ -31,7 +31,7 @@ func init() {
 		Remediation: "Remove `AddDevice=` / `--device` unless the workload needs the hardware. Never pass raw disks or memory devices; mount a filesystem path instead. Suppress with a reason for devices that are required (for example a GPU or /dev/fuse).",
 		Severity:    Warning,
 		Kinds:       []Kind{container, build},
-		Refs:        []string{refQuadlet, refRun},
+		Refs:        []string{quadletRef("adddevice"), runRef("device-host-device-container-device-permissions")},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, v := range s.Get("device") {

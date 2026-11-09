@@ -61,6 +61,10 @@ Only the flags listed in the spec are recognised. An unknown flag's value is not
 - **QS020** also reads `--security-opt unmask=...` from `PodmanArgs=`.
 - **QS021**: any `AddDevice=` is at least a warning, including CDI names such as `nvidia.com/gpu=all`.
 
+## References
+
+Rule pages link the exact key in `podman-systemd.unit(5)` and the matching option in `podman-run(1)` (the anchors were checked against docs.podman.io).  is cited as the Docker Benchmark as a whole: its control numbers change between versions and the controls have no stable public URLs.
+
 ## Suppression
 
 An ignore comment applies to the first non-comment line below it, so several comment lines (ignore comments or prose) can be stacked above a key.
@@ -81,4 +85,4 @@ An ignore comment applies to the first non-comment line below it, so several com
 ## Tests
 
 - `go test ./... -update` works because every test package imports `internal/testutil`, which defines the flag.
-- The optional integration test (`go test -tags integration ./internal/rules`) runs `quadlet -dryrun` over the good fixtures when `/usr/libexec/podman/quadlet` exists, with stub units for the names the fixtures refer to (`app.network`, `web.pod`, ...). It passed against Podman 6.0.2. It is not part of CI.
+- The optional integration test (`go test -tags integration ./internal/rules`) runs `quadlet -dryrun` over the good fixtures when `/usr/libexec/podman/quadlet` exists, with stub units for the names the fixtures refer to (`app.network`, `web.pod`, ...). It passed against Podman 6.0.2 and 5.8.9. CI runs it in the `quay.io/podman/stable` image (the `quadlet` job), where a missing generator is a failure, not a skip.

@@ -11,7 +11,7 @@ func init() {
 		Remediation: "Set `DropCapability=all`, then add back only what the workload needs with `AddCapability=`.",
 		Severity:    Note,
 		Kinds:       []Kind{container},
-		Refs:        []string{refCaps, refQuadlet},
+		Refs:        []string{quadletRef("dropcapability"), refCaps},
 		Check: func(s *quadlet.Spec) []Finding {
 			for _, v := range s.Get("cap-drop") {
 				if v.Value == "ALL" {

@@ -60,7 +60,7 @@ func init() {
 		Remediation: "Mount the narrowest directory the workload needs, add `:ro` where it only reads, or use a named volume (`name.volume`) instead of a host path.",
 		Severity:    Error,
 		Kinds:       []Kind{container, pod, build, volume},
-		Refs:        []string{refQuadlet, refOWASP},
+		Refs:        []string{quadletRef("volume"), quadletRef("mount"), refOWASP},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, b := range s.Binds {

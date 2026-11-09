@@ -11,7 +11,7 @@ func init() {
 		Remediation: "Remove `SeccompProfile=unconfined` / `AppArmor=unconfined`. If the default profile blocks a needed system call, ship a custom profile that allows just that call.",
 		Severity:    Error,
 		Kinds:       []Kind{container},
-		Refs:        []string{refQuadlet, refRun},
+		Refs:        []string{quadletRef("seccompprofile"), quadletRef("apparmor"), runRef("security-opt-option")},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, v := range s.Get("security-opt") {

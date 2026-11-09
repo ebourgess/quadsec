@@ -33,7 +33,7 @@ func init() {
 		Remediation: "Store the value with `podman secret create NAME -` and reference it with `Secret=NAME,type=env,target=VAR` (or mount it as a file and use the image's `*_FILE` variable). Rotate any secret that was already committed.",
 		Severity:    Warning,
 		Kinds:       []Kind{container, build},
-		Refs:        []string{refQuadlet, "https://docs.podman.io/en/latest/markdown/podman-secret-create.1.html"},
+		Refs:        []string{quadletRef("environment"), quadletRef("secret"), "https://docs.podman.io/en/latest/markdown/podman-secret-create.1.html"},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, v := range s.Get("env") {

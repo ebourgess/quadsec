@@ -11,7 +11,7 @@ func init() {
 		Remediation: "Set `User=` to a non-root UID the image supports. For rootful units, also consider `UserNS=auto` so the container gets its own UID range.",
 		Severity:    Warning,
 		Kinds:       []Kind{container},
-		Refs:        []string{refQuadlet, refOWASP},
+		Refs:        []string{quadletRef("user"), quadletRef("userns"), refOWASP},
 		Check: func(s *quadlet.Spec) []Finding {
 			users := s.Get("user")
 			for _, u := range users {

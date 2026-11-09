@@ -16,7 +16,7 @@ func init() {
 		Remediation: "Remove `Unmask=` (and `--security-opt unmask=`). If one path is really needed, unmask only that path and suppress this rule with a reason.",
 		Severity:    Error,
 		Kinds:       []Kind{container},
-		Refs:        []string{refQuadlet, refRun},
+		Refs:        []string{quadletRef("unmask"), runRef("security-opt-option")},
 		Check: func(s *quadlet.Spec) []Finding {
 			vals := make([]quadlet.Val, 0, len(s.Values("Unmask")))
 			for _, e := range s.Values("Unmask") {

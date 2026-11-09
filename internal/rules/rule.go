@@ -148,11 +148,19 @@ func base(v string) string {
 }
 
 const (
-	refQuadlet = "https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html"
-	refRun     = "https://docs.podman.io/en/latest/markdown/podman-run.1.html"
-	refCaps    = "https://man7.org/linux/man-pages/man7/capabilities.7.html"
-	refOWASP   = "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html"
+	refCaps  = "https://man7.org/linux/man-pages/man7/capabilities.7.html"
+	refOWASP = "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html"
 )
+
+// quadletRef links a key in podman-systemd.unit(5).
+func quadletRef(anchor string) string {
+	return "https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html#" + anchor
+}
+
+// runRef links an option in podman-run(1).
+func runRef(anchor string) string {
+	return "https://docs.podman.io/en/latest/markdown/podman-run.1.html#" + anchor
+}
 
 var (
 	container = unitfile.KindContainer

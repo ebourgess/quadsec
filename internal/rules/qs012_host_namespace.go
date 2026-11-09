@@ -21,7 +21,7 @@ func init() {
 		Remediation: "Remove `Network=host` and the `--pid=host`, `--ipc=host`, `--uts=host`, `--userns=host` arguments. Publish only the ports that are needed, or join a `.network` unit.",
 		Severity:    Warning,
 		Kinds:       []Kind{container, pod, kube, build},
-		Refs:        []string{refQuadlet, refRun, refOWASP},
+		Refs:        []string{quadletRef("network"), quadletRef("userns"), runRef("pid-mode"), runRef("ipc-ipc"), runRef("uts-mode"), refOWASP},
 		Check: func(s *quadlet.Spec) []Finding {
 			_, inPod := s.Last("Pod")
 			var out []Finding

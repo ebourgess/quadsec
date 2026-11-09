@@ -15,7 +15,7 @@ func init() {
 		Remediation: "Set `NoNewPrivileges=true`.",
 		Severity:    Warning,
 		Kinds:       []Kind{container},
-		Refs:        []string{refQuadlet, refOWASP},
+		Refs:        []string{quadletRef("nonewprivileges-defaults-to-false"), refOWASP},
 		Check: func(s *quadlet.Spec) []Finding {
 			for _, v := range s.Get("security-opt") {
 				if strings.HasPrefix(v.Value, "no-new-privileges") && !strings.HasSuffix(v.Value, "=false") {

@@ -11,7 +11,7 @@ func init() {
 		Remediation: "Pin a version tag (`:1.27`) or, for full immutability, a digest (`@sha256:...`). With `AutoUpdate=registry` a floating tag is intentional; prefer a minor-version tag so updates stay within one release line.",
 		Severity:    Warning,
 		Kinds:       []Kind{container, image},
-		Refs:        []string{refQuadlet, "https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html"},
+		Refs:        []string{quadletRef("image"), quadletRef("autoupdate"), "https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html"},
 		Check: func(s *quadlet.Spec) []Finding {
 			e, ok := s.Last("Image")
 			if !ok {

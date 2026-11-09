@@ -38,6 +38,24 @@ jobs:
       - name: govulncheck
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
 
+  quadlet:
+    # Proves that the good fixtures are valid Quadlet for a current Podman.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+      - name: Build the integration test
+        run: CGO_ENABLED=0 go test -c -tags integration -o rules.test ./internal/rules
+      - name: Run quadlet -dryrun on the good fixtures
+        # The runner's own Podman is too old for some unit types, so use the
+        # upstream image. It floats on purpose, to catch new Quadlet releases.
+        run: |
+          podman run --rm -v "$PWD:/src:ro" -w /src/internal/rules \
+            -e QUADSEC_REQUIRE_QUADLET=1 quay.io/podman/stable:latest \
+            /src/rules.test -test.run TestGoodFixturesAreValidQuadlet -test.v
+
   dogfood:
     runs-on: ubuntu-latest
     permissions:

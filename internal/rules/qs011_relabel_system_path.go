@@ -24,7 +24,7 @@ func init() {
 		Remediation: "Mount a dedicated subdirectory (for example `%h/app/data:/data:Z`) instead of the system path, and run `restorecon -R` on any path that was already relabelled.",
 		Severity:    Error,
 		Kinds:       []Kind{container, pod, build},
-		Refs:        []string{refRun, refQuadlet},
+		Refs:        []string{quadletRef("volume"), runRef("volume-v-source-volume-host-dir-container-dir-options")},
 		Check: func(s *quadlet.Spec) []Finding {
 			if s.NoSELinux {
 				return nil

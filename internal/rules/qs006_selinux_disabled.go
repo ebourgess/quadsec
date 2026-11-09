@@ -15,7 +15,7 @@ func init() {
 		Remediation: "Remove `SecurityLabelDisable=true` and unconfined `SecurityLabelType=` values. Relabel bind mounts with `:z` or `:Z` instead, or write a narrow policy with udica.",
 		Severity:    Error,
 		Kinds:       []Kind{container, pod, build},
-		Refs:        []string{refQuadlet, refRun},
+		Refs:        []string{quadletRef("securitylabeldisable"), quadletRef("securitylabeltype"), runRef("security-opt-option")},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, v := range s.Get("security-opt") {

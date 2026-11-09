@@ -11,7 +11,7 @@ func init() {
 		Remediation: "Remove `--privileged` from `PodmanArgs=`. Grant only what the workload needs with `AddCapability=` and `AddDevice=`.",
 		Severity:    Error,
 		Kinds:       []Kind{container, build},
-		Refs:        []string{refRun, refOWASP},
+		Refs:        []string{runRef("privileged"), refOWASP},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, v := range s.Get("privileged") {

@@ -18,7 +18,7 @@ func init() {
 		Remediation: "Remove the capability from `AddCapability=` or `--cap-add`. Start from `DropCapability=all` and add back only narrow capabilities such as `NET_BIND_SERVICE`.",
 		Severity:    Error,
 		Kinds:       []Kind{container, build},
-		Refs:        []string{refCaps, refQuadlet},
+		Refs:        []string{quadletRef("addcapability"), runRef("cap-add-capability"), refCaps},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, v := range s.Get("cap-add") {

@@ -15,7 +15,7 @@ func init() {
 		Remediation: "Write the registry explicitly, for example `Image=docker.io/library/nginx:1.27` instead of `Image=nginx:1.27`.",
 		Severity:    Warning,
 		Kinds:       []Kind{container, image, build},
-		Refs:        []string{refQuadlet, "https://github.com/containers/image/blob/main/docs/containers-registries.conf.5.md"},
+		Refs:        []string{quadletRef("image"), "https://github.com/containers/image/blob/main/docs/containers-registries.conf.5.md"},
 		Check: func(s *quadlet.Spec) []Finding {
 			key := "Image"
 			if s.Kind == build {

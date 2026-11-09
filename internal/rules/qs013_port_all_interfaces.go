@@ -40,7 +40,7 @@ func init() {
 		Remediation: "Bind to loopback when the service sits behind a reverse proxy or Cloudflare Tunnel: `PublishPort=127.0.0.1:8080:80`. If the port is meant to be public, suppress this rule with a reason.",
 		Severity:    Note,
 		Kinds:       []Kind{container, pod, kube},
-		Refs:        []string{refQuadlet, refRun},
+		Refs:        []string{quadletRef("publishport"), runRef("publish-p-hostip-hostport-containerport-protocol")},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, v := range s.Get("publish") {

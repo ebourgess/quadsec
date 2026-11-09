@@ -11,7 +11,7 @@ func init() {
 		Remediation: "Set `ReadOnly=true`. For writable scratch space use `ReadOnlyTmpfs=true` (the default with ReadOnly), `Tmpfs=/path`, or a volume.",
 		Severity:    Note,
 		Kinds:       []Kind{container},
-		Refs:        []string{refQuadlet, refOWASP},
+		Refs:        []string{quadletRef("readonly-defaults-to-false"), refOWASP},
 		Check: func(s *quadlet.Spec) []Finding {
 			vals := s.Get("read-only")
 			for _, v := range vals {

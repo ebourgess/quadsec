@@ -33,7 +33,7 @@ func init() {
 		Remediation: "Do not mount the socket. If a tool really needs the API, put a socket proxy with an API allowlist in between and expose only the endpoints it needs.",
 		Severity:    Error,
 		Kinds:       []Kind{container, pod, build},
-		Refs:        []string{refOWASP, refQuadlet},
+		Refs:        []string{quadletRef("volume"), refOWASP},
 		Check: func(s *quadlet.Spec) []Finding {
 			var out []Finding
 			for _, b := range s.Binds {

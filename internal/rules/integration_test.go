@@ -29,6 +29,10 @@ var stubs = map[string]string{
 // fixture to prove that hardened examples are still valid Quadlet.
 func TestGoodFixturesAreValidQuadlet(t *testing.T) {
 	if _, err := os.Stat(quadletBinary); err != nil {
+		// CI sets QUADSEC_REQUIRE_QUADLET so a missing generator cannot pass silently.
+		if os.Getenv("QUADSEC_REQUIRE_QUADLET") != "" {
+			t.Fatalf("%s not found", quadletBinary)
+		}
 		t.Skipf("%s not found", quadletBinary)
 	}
 	fixtures, err := filepath.Glob(filepath.Join(testutil.Root(t), "testdata", "rules", "QS*", "good", "*"))

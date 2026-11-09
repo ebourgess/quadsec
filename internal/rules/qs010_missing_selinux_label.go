@@ -26,7 +26,7 @@ func init() {
 		Remediation: "Add `:Z` (private to this container) or `:z` (shared between containers) to the volume options, or `relabel=private|shared` for `Mount=`. Never relabel system paths (see QS011). Pass `--no-selinux` when linting for hosts without SELinux.",
 		Severity:    Warning,
 		Kinds:       []Kind{container, pod, build},
-		Refs:        []string{refQuadlet, refRun},
+		Refs:        []string{quadletRef("volume"), runRef("volume-v-source-volume-host-dir-container-dir-options")},
 		Check: func(s *quadlet.Spec) []Finding {
 			if s.NoSELinux || s.SELinuxDisabled() {
 				return nil
