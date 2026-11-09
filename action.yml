@@ -1,0 +1,83 @@
+name: quadsec
+description: Security and hardening linter for Podman Quadlet unit files
+author: ebourgess
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  path:
+    description: Files or directories to lint (space-separated)
+    default: "."
+  version:
+    description: quadsec release tag to use (for example v0.1.0), or "latest"
+    default: latest
+  fail-on:
+    description: "Lowest severity that fails the step: error, warning, note or none"
+    default: warning
+  args:
+    description: Extra flags for quadsec, for example "--mode rootless --disable QS018"
+    default: ""
+  sarif:
+    description: Write quadsec.sarif for github/codeql-action/upload-sarif
+    default: "true"
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF report (empty when sarif is false)
+    value: ${{ steps.lint.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install quadsec
+      shell: bash
+      env:
+        QUADSEC_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        case "${RUNNER_OS}" in
+          Linux) os=linux ;;
+          macOS) os=darwin ;;
+          *) echo "::error::quadsec: unsupported runner OS ${RUNNER_OS}"; exit 1 ;;
+        esac
+        case "${RUNNER_ARCH}" in
+          X64) arch=amd64 ;;
+          ARM64) arch=arm64 ;;
+          *) echo "::error::quadsec: unsupported runner architecture ${RUNNER_ARCH}"; exit 1 ;;
+        esac
+        base="https://github.com/ebourgess/quadsec/releases/download/${QUADSEC_VERSION}"
+        if [ "${QUADSEC_VERSION}" = "latest" ]; then
+          base="https://github.com/ebourgess/quadsec/releases/latest/download"
+        fi
+        asset="quadsec_${os}_${arch}.tar.gz"
+        dir="${RUNNER_TEMP}/quadsec"
+        mkdir -p "${dir}"
+        cd "${dir}"
+        curl -fsSL --retry 3 -o "${asset}" "${base}/${asset}"
+        curl -fsSL --retry 3 -o checksums.txt "${base}/checksums.txt"
+        # Verify the download against checksums.txt before running it.
+        grep -F "  ${asset}" checksums.txt > "${asset}.sha256"
+        test -s "${asset}.sha256"
+        shasum -a 256 -c "${asset}.sha256"
+        tar -xzf "${asset}" quadsec
+        echo "${dir}" >> "${GITHUB_PATH}"
+
+    - name: Run quadsec
+      id: lint
+      shell: bash
+      env:
+        QUADSEC_PATH: ${{ inputs.path }}
+        QUADSEC_FAIL_ON: ${{ inputs.fail-on }}
+        QUADSEC_ARGS: ${{ inputs.args }}
+        QUADSEC_SARIF: ${{ inputs.sarif }}
+      run: |
+        set -euo pipefail
+        # QUADSEC_ARGS and QUADSEC_PATH are split on spaces on purpose.
+        if [ "${QUADSEC_SARIF}" = "true" ]; then
+          quadsec --format sarif --output quadsec.sarif --fail-on none ${QUADSEC_ARGS} ${QUADSEC_PATH}
+          echo "sarif-file=quadsec.sarif" >> "${GITHUB_OUTPUT}"
+          quadsec --fail-on "${QUADSEC_FAIL_ON}" ${QUADSEC_ARGS} ${QUADSEC_PATH}
+        else
+          quadsec --format github --fail-on "${QUADSEC_FAIL_ON}" ${QUADSEC_ARGS} ${QUADSEC_PATH}
+        fi

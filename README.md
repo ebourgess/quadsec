@@ -186,7 +186,7 @@ jobs:
       security-events: write # to upload SARIF
     steps:
       - uses: actions/checkout@v4
-      - uses: ebourgess/quadsec@v0 # pin a release tag or commit SHA
+      - uses: ebourgess/quadsec@v0.1.0 # pin a release tag or commit SHA
         id: quadsec
         with:
           path: quadlets/

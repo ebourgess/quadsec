@@ -1,0 +1,904 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "quadsec",
+          "version": "1.2.3",
+          "informationUri": "https://github.com/ebourgess/quadsec",
+          "rules": [
+            {
+              "id": "QS000",
+              "name": "invalid-ignore",
+              "shortDescription": {
+                "text": "A quadsec:ignore comment is malformed, names an unknown rule, or lacks a required reason."
+              },
+              "fullDescription": {
+                "text": "A suppression with a typo in the rule ID silently suppresses nothing, and a suppression without a reason cannot be reviewed later."
+              },
+              "help": {
+                "text": "A suppression with a typo in the rule ID silently suppresses nothing, and a suppression without a reason cannot be reviewed later.\n\nHow to fix: Use `# quadsec:ignore QSxxx -- reason` on the line directly above the key, or `# quadsec:ignore-file QSxxx -- reason` anywhere in the file, with rule IDs from `quadsec rules`.",
+                "markdown": "**Why it matters:** A suppression with a typo in the rule ID silently suppresses nothing, and a suppression without a reason cannot be reviewed later.\n\n**How to fix:** Use `# quadsec:ignore QSxxx -- reason` on the line directly above the key, or `# quadsec:ignore-file QSxxx -- reason` anywhere in the file, with rule IDs from `quadsec rules`."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS000.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS001",
+              "name": "privileged-container",
+              "shortDescription": {
+                "text": "The container runs with --privileged."
+              },
+              "fullDescription": {
+                "text": "--privileged grants every capability, exposes all host devices and turns off seccomp, AppArmor and SELinux confinement. A process in such a container is effectively root on the host."
+              },
+              "help": {
+                "text": "--privileged grants every capability, exposes all host devices and turns off seccomp, AppArmor and SELinux confinement. A process in such a container is effectively root on the host.\n\nHow to fix: Remove `--privileged` from `PodmanArgs=`. Grant only what the workload needs with `AddCapability=` and `AddDevice=`.",
+                "markdown": "**Why it matters:** --privileged grants every capability, exposes all host devices and turns off seccomp, AppArmor and SELinux confinement. A process in such a container is effectively root on the host.\n\n**How to fix:** Remove `--privileged` from `PodmanArgs=`. Grant only what the workload needs with `AddCapability=` and `AddDevice=`."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS001.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS002",
+              "name": "dangerous-capability",
+              "shortDescription": {
+                "text": "A capability that weakens or breaks container isolation is added."
+              },
+              "fullDescription": {
+                "text": "Capabilities such as SYS_ADMIN, SYS_MODULE, SYS_PTRACE or BPF allow a container to escape its confinement or take over the host kernel (error). Others such as NET_ADMIN or NET_RAW widen the attack surface (warning)."
+              },
+              "help": {
+                "text": "Capabilities such as SYS_ADMIN, SYS_MODULE, SYS_PTRACE or BPF allow a container to escape its confinement or take over the host kernel (error). Others such as NET_ADMIN or NET_RAW widen the attack surface (warning).\n\nHow to fix: Remove the capability from `AddCapability=` or `--cap-add`. Start from `DropCapability=all` and add back only narrow capabilities such as `NET_BIND_SERVICE`.",
+                "markdown": "**Why it matters:** Capabilities such as SYS_ADMIN, SYS_MODULE, SYS_PTRACE or BPF allow a container to escape its confinement or take over the host kernel (error). Others such as NET_ADMIN or NET_RAW widen the attack surface (warning).\n\n**How to fix:** Remove the capability from `AddCapability=` or `--cap-add`. Start from `DropCapability=all` and add back only narrow capabilities such as `NET_BIND_SERVICE`."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS002.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS003",
+              "name": "capabilities-not-dropped",
+              "shortDescription": {
+                "text": "The container keeps Podman's default capability set."
+              },
+              "fullDescription": {
+                "text": "Podman's default set still includes capabilities most services never use (CHOWN, DAC_OVERRIDE, SETUID, ...). Dropping them all limits what a compromised process can do."
+              },
+              "help": {
+                "text": "Podman's default set still includes capabilities most services never use (CHOWN, DAC_OVERRIDE, SETUID, ...). Dropping them all limits what a compromised process can do.\n\nHow to fix: Set `DropCapability=all`, then add back only what the workload needs with `AddCapability=`.",
+                "markdown": "**Why it matters:** Podman's default set still includes capabilities most services never use (CHOWN, DAC_OVERRIDE, SETUID, ...). Dropping them all limits what a compromised process can do.\n\n**How to fix:** Set `DropCapability=all`, then add back only what the workload needs with `AddCapability=`."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS003.md",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "2.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS004",
+              "name": "no-new-privileges-disabled",
+              "shortDescription": {
+                "text": "Processes in the container can gain privileges through setuid binaries."
+              },
+              "fullDescription": {
+                "text": "Without no-new-privileges, a process can raise its privileges by executing setuid or file-capability binaries. Quadlet's default for `NoNewPrivileges=` is false."
+              },
+              "help": {
+                "text": "Without no-new-privileges, a process can raise its privileges by executing setuid or file-capability binaries. Quadlet's default for `NoNewPrivileges=` is false.\n\nHow to fix: Set `NoNewPrivileges=true`.",
+                "markdown": "**Why it matters:** Without no-new-privileges, a process can raise its privileges by executing setuid or file-capability binaries. Quadlet's default for `NoNewPrivileges=` is false.\n\n**How to fix:** Set `NoNewPrivileges=true`."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS004.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS005",
+              "name": "writable-root-filesystem",
+              "shortDescription": {
+                "text": "The container's root filesystem is writable."
+              },
+              "fullDescription": {
+                "text": "A read-only root filesystem stops an attacker from dropping or modifying binaries and configuration inside the container."
+              },
+              "help": {
+                "text": "A read-only root filesystem stops an attacker from dropping or modifying binaries and configuration inside the container.\n\nHow to fix: Set `ReadOnly=true`. For writable scratch space use `ReadOnlyTmpfs=true` (the default with ReadOnly), `Tmpfs=/path`, or a volume.",
+                "markdown": "**Why it matters:** A read-only root filesystem stops an attacker from dropping or modifying binaries and configuration inside the container.\n\n**How to fix:** Set `ReadOnly=true`. For writable scratch space use `ReadOnlyTmpfs=true` (the default with ReadOnly), `Tmpfs=/path`, or a volume."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS005.md",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "2.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS006",
+              "name": "selinux-separation-disabled",
+              "shortDescription": {
+                "text": "SELinux separation is disabled or replaced by an unconfined type."
+              },
+              "fullDescription": {
+                "text": "SELinux is what keeps a container that escapes its namespaces from reading the rest of the host. `label=disable` and the `spc_t` / `unconfined_t` types remove that barrier entirely."
+              },
+              "help": {
+                "text": "SELinux is what keeps a container that escapes its namespaces from reading the rest of the host. `label=disable` and the `spc_t` / `unconfined_t` types remove that barrier entirely.\n\nHow to fix: Remove `SecurityLabelDisable=true` and unconfined `SecurityLabelType=` values. Relabel bind mounts with `:z` or `:Z` instead, or write a narrow policy with udica.",
+                "markdown": "**Why it matters:** SELinux is what keeps a container that escapes its namespaces from reading the rest of the host. `label=disable` and the `spc_t` / `unconfined_t` types remove that barrier entirely.\n\n**How to fix:** Remove `SecurityLabelDisable=true` and unconfined `SecurityLabelType=` values. Relabel bind mounts with `:z` or `:Z` instead, or write a narrow policy with udica."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS006.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS007",
+              "name": "seccomp-or-apparmor-unconfined",
+              "shortDescription": {
+                "text": "The seccomp or AppArmor profile is set to unconfined."
+              },
+              "fullDescription": {
+                "text": "The default seccomp profile blocks the system calls most often used in kernel exploits and container escapes; AppArmor confines file and capability use. Running unconfined removes that layer."
+              },
+              "help": {
+                "text": "The default seccomp profile blocks the system calls most often used in kernel exploits and container escapes; AppArmor confines file and capability use. Running unconfined removes that layer.\n\nHow to fix: Remove `SeccompProfile=unconfined` / `AppArmor=unconfined`. If the default profile blocks a needed system call, ship a custom profile that allows just that call.",
+                "markdown": "**Why it matters:** The default seccomp profile blocks the system calls most often used in kernel exploits and container escapes; AppArmor confines file and capability use. Running unconfined removes that layer.\n\n**How to fix:** Remove `SeccompProfile=unconfined` / `AppArmor=unconfined`. If the default profile blocks a needed system call, ship a custom profile that allows just that call."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS007.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS008",
+              "name": "sensitive-host-path-mounted",
+              "shortDescription": {
+                "text": "A sensitive host path is bind-mounted into the container."
+              },
+              "fullDescription": {
+                "text": "Mounting system directories, home directories, SSH or GnuPG keys, or container storage hands the container the host's secrets and, when writable, the means to change the host (for example by editing /etc or authorized_keys)."
+              },
+              "help": {
+                "text": "Mounting system directories, home directories, SSH or GnuPG keys, or container storage hands the container the host's secrets and, when writable, the means to change the host (for example by editing /etc or authorized_keys).\n\nHow to fix: Mount the narrowest directory the workload needs, add `:ro` where it only reads, or use a named volume (`name.volume`) instead of a host path.",
+                "markdown": "**Why it matters:** Mounting system directories, home directories, SSH or GnuPG keys, or container storage hands the container the host's secrets and, when writable, the means to change the host (for example by editing /etc or authorized_keys).\n\n**How to fix:** Mount the narrowest directory the workload needs, add `:ro` where it only reads, or use a named volume (`name.volume`) instead of a host path."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS008.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS009",
+              "name": "container-runtime-socket-mounted",
+              "shortDescription": {
+                "text": "A container runtime socket is bind-mounted into the container."
+              },
+              "fullDescription": {
+                "text": "Whoever can talk to the Podman, Docker, containerd or CRI-O socket can start a privileged container with the host filesystem mounted. That is root-equivalent access to the host (or to the user account, for a rootless socket), and mounting the socket read-only does not help: the API is still fully usable."
+              },
+              "help": {
+                "text": "Whoever can talk to the Podman, Docker, containerd or CRI-O socket can start a privileged container with the host filesystem mounted. That is root-equivalent access to the host (or to the user account, for a rootless socket), and mounting the socket read-only does not help: the API is still fully usable.\n\nHow to fix: Do not mount the socket. If a tool really needs the API, put a socket proxy with an API allowlist in between and expose only the endpoints it needs.",
+                "markdown": "**Why it matters:** Whoever can talk to the Podman, Docker, containerd or CRI-O socket can start a privileged container with the host filesystem mounted. That is root-equivalent access to the host (or to the user account, for a rootless socket), and mounting the socket read-only does not help: the API is still fully usable.\n\n**How to fix:** Do not mount the socket. If a tool really needs the API, put a socket proxy with an API allowlist in between and expose only the endpoints it needs."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS009.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS010",
+              "name": "bind-mount-missing-selinux-label",
+              "shortDescription": {
+                "text": "A bind mount has no SELinux relabel option."
+              },
+              "fullDescription": {
+                "text": "On SELinux hosts a container cannot access a bind-mounted host directory unless its content is labelled for containers. Without `:z` or `:Z` the mount fails with permission errors, which often ends with SELinux being switched off for the whole container."
+              },
+              "help": {
+                "text": "On SELinux hosts a container cannot access a bind-mounted host directory unless its content is labelled for containers. Without `:z` or `:Z` the mount fails with permission errors, which often ends with SELinux being switched off for the whole container.\n\nHow to fix: Add `:Z` (private to this container) or `:z` (shared between containers) to the volume options, or `relabel=private|shared` for `Mount=`. Never relabel system paths (see QS011). Pass `--no-selinux` when linting for hosts without SELinux.",
+                "markdown": "**Why it matters:** On SELinux hosts a container cannot access a bind-mounted host directory unless its content is labelled for containers. Without `:z` or `:Z` the mount fails with permission errors, which often ends with SELinux being switched off for the whole container.\n\n**How to fix:** Add `:Z` (private to this container) or `:z` (shared between containers) to the volume options, or `relabel=private|shared` for `Mount=`. Never relabel system paths (see QS011). Pass `--no-selinux` when linting for hosts without SELinux."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS010.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS011",
+              "name": "selinux-relabel-system-path",
+              "shortDescription": {
+                "text": "`:z` or `:Z` is used on a system path or a whole home directory."
+              },
+              "fullDescription": {
+                "text": "The relabel options recursively change the SELinux label of the host directory. On a system path this breaks the host: services can no longer read their files. For example `:Z` on `%h` relabels your whole home directory, including `~/.ssh`, and locks your own login out of SSH."
+              },
+              "help": {
+                "text": "The relabel options recursively change the SELinux label of the host directory. On a system path this breaks the host: services can no longer read their files. For example `:Z` on `%h` relabels your whole home directory, including `~/.ssh`, and locks your own login out of SSH.\n\nHow to fix: Mount a dedicated subdirectory (for example `%h/app/data:/data:Z`) instead of the system path, and run `restorecon -R` on any path that was already relabelled.",
+                "markdown": "**Why it matters:** The relabel options recursively change the SELinux label of the host directory. On a system path this breaks the host: services can no longer read their files. For example `:Z` on `%h` relabels your whole home directory, including `~/.ssh`, and locks your own login out of SSH.\n\n**How to fix:** Mount a dedicated subdirectory (for example `%h/app/data:/data:Z`) instead of the system path, and run `restorecon -R` on any path that was already relabelled."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS011.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS012",
+              "name": "host-namespace-shared",
+              "shortDescription": {
+                "text": "The container shares a host namespace (network, PID, IPC, UTS or user)."
+              },
+              "fullDescription": {
+                "text": "Namespaces are the core of container isolation. The host network namespace exposes localhost-only services and abstract sockets; the host PID namespace exposes every process (and, with ptrace, their memory); host IPC exposes shared memory; the host user namespace (rootful) makes container root the real root."
+              },
+              "help": {
+                "text": "Namespaces are the core of container isolation. The host network namespace exposes localhost-only services and abstract sockets; the host PID namespace exposes every process (and, with ptrace, their memory); host IPC exposes shared memory; the host user namespace (rootful) makes container root the real root.\n\nHow to fix: Remove `Network=host` and the `--pid=host`, `--ipc=host`, `--uts=host`, `--userns=host` arguments. Publish only the ports that are needed, or join a `.network` unit.",
+                "markdown": "**Why it matters:** Namespaces are the core of container isolation. The host network namespace exposes localhost-only services and abstract sockets; the host PID namespace exposes every process (and, with ptrace, their memory); host IPC exposes shared memory; the host user namespace (rootful) makes container root the real root.\n\n**How to fix:** Remove `Network=host` and the `--pid=host`, `--ipc=host`, `--uts=host`, `--userns=host` arguments. Publish only the ports that are needed, or join a `.network` unit."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS012.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS013",
+              "name": "port-published-all-interfaces",
+              "shortDescription": {
+                "text": "A port is published on all host interfaces."
+              },
+              "fullDescription": {
+                "text": "A published port without a host IP listens on every interface. Rootful Podman publishes through its own firewall rules and can bypass the host firewall, so a service meant to sit behind a reverse proxy or a tunnel ends up reachable directly from the network."
+              },
+              "help": {
+                "text": "A published port without a host IP listens on every interface. Rootful Podman publishes through its own firewall rules and can bypass the host firewall, so a service meant to sit behind a reverse proxy or a tunnel ends up reachable directly from the network.\n\nHow to fix: Bind to loopback when the service sits behind a reverse proxy or Cloudflare Tunnel: `PublishPort=127.0.0.1:8080:80`. If the port is meant to be public, suppress this rule with a reason.",
+                "markdown": "**Why it matters:** A published port without a host IP listens on every interface. Rootful Podman publishes through its own firewall rules and can bypass the host firewall, so a service meant to sit behind a reverse proxy or a tunnel ends up reachable directly from the network.\n\n**How to fix:** Bind to loopback when the service sits behind a reverse proxy or Cloudflare Tunnel: `PublishPort=127.0.0.1:8080:80`. If the port is meant to be public, suppress this rule with a reason."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS013.md",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "2.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS014",
+              "name": "plaintext-secret-in-environment",
+              "shortDescription": {
+                "text": "A secret-looking environment variable is set in plain text."
+              },
+              "fullDescription": {
+                "text": "Unit files are usually world-readable, end up in Git, and their environment shows in `systemctl show`, `podman inspect` and /proc. A password or token written there is effectively public to everyone on the host and in the repository history."
+              },
+              "help": {
+                "text": "Unit files are usually world-readable, end up in Git, and their environment shows in `systemctl show`, `podman inspect` and /proc. A password or token written there is effectively public to everyone on the host and in the repository history.\n\nHow to fix: Store the value with `podman secret create NAME -` and reference it with `Secret=NAME,type=env,target=VAR` (or mount it as a file and use the image's `*_FILE` variable). Rotate any secret that was already committed.",
+                "markdown": "**Why it matters:** Unit files are usually world-readable, end up in Git, and their environment shows in `systemctl show`, `podman inspect` and /proc. A password or token written there is effectively public to everyone on the host and in the repository history.\n\n**How to fix:** Store the value with `podman secret create NAME -` and reference it with `Secret=NAME,type=env,target=VAR` (or mount it as a file and use the image's `*_FILE` variable). Rotate any secret that was already committed."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS014.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS015",
+              "name": "runs-as-root",
+              "shortDescription": {
+                "text": "The container process runs as root."
+              },
+              "fullDescription": {
+                "text": "Under rootful Podman, root in the container is the host's root, held back only by capabilities, seccomp and SELinux: any kernel or runtime bug becomes a host compromise. Under rootless Podman, container root maps to the user that owns the unit, which is far less severe but still more than most services need."
+              },
+              "help": {
+                "text": "Under rootful Podman, root in the container is the host's root, held back only by capabilities, seccomp and SELinux: any kernel or runtime bug becomes a host compromise. Under rootless Podman, container root maps to the user that owns the unit, which is far less severe but still more than most services need.\n\nHow to fix: Set `User=` to a non-root UID the image supports. For rootful units, also consider `UserNS=auto` so the container gets its own UID range.",
+                "markdown": "**Why it matters:** Under rootful Podman, root in the container is the host's root, held back only by capabilities, seccomp and SELinux: any kernel or runtime bug becomes a host compromise. Under rootless Podman, container root maps to the user that owns the unit, which is far less severe but still more than most services need.\n\n**How to fix:** Set `User=` to a non-root UID the image supports. For rootful units, also consider `UserNS=auto` so the container gets its own UID range."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS015.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS016",
+              "name": "unqualified-image-name",
+              "shortDescription": {
+                "text": "The image name does not include a registry."
+              },
+              "fullDescription": {
+                "text": "A short name such as `nginx` is resolved through the unqualified-search registries in registries.conf, so the image can come from a registry you did not intend, and an attacker who controls an earlier registry in the search order can spoof it. `AutoUpdate=registry` also requires a fully-qualified name."
+              },
+              "help": {
+                "text": "A short name such as `nginx` is resolved through the unqualified-search registries in registries.conf, so the image can come from a registry you did not intend, and an attacker who controls an earlier registry in the search order can spoof it. `AutoUpdate=registry` also requires a fully-qualified name.\n\nHow to fix: Write the registry explicitly, for example `Image=docker.io/library/nginx:1.27` instead of `Image=nginx:1.27`.",
+                "markdown": "**Why it matters:** A short name such as `nginx` is resolved through the unqualified-search registries in registries.conf, so the image can come from a registry you did not intend, and an attacker who controls an earlier registry in the search order can spoof it. `AutoUpdate=registry` also requires a fully-qualified name.\n\n**How to fix:** Write the registry explicitly, for example `Image=docker.io/library/nginx:1.27` instead of `Image=nginx:1.27`."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS016.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS017",
+              "name": "mutable-image-tag",
+              "shortDescription": {
+                "text": "The image has no tag or uses the mutable `latest` tag."
+              },
+              "fullDescription": {
+                "text": "`latest` (or no tag at all) means the content of the image changes whenever it is pulled: restarts are not reproducible, rollbacks are hard, and a compromised upstream tag is deployed without review."
+              },
+              "help": {
+                "text": "`latest` (or no tag at all) means the content of the image changes whenever it is pulled: restarts are not reproducible, rollbacks are hard, and a compromised upstream tag is deployed without review.\n\nHow to fix: Pin a version tag (`:1.27`) or, for full immutability, a digest (`@sha256:...`). With `AutoUpdate=registry` a floating tag is intentional; prefer a minor-version tag so updates stay within one release line.",
+                "markdown": "**Why it matters:** `latest` (or no tag at all) means the content of the image changes whenever it is pulled: restarts are not reproducible, rollbacks are hard, and a compromised upstream tag is deployed without review.\n\n**How to fix:** Pin a version tag (`:1.27`) or, for full immutability, a digest (`@sha256:...`). With `AutoUpdate=registry` a floating tag is intentional; prefer a minor-version tag so updates stay within one release line."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS017.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS018",
+              "name": "missing-healthcheck",
+              "shortDescription": {
+                "text": "The container has no health check."
+              },
+              "fullDescription": {
+                "text": "Without a health check, systemd only knows whether the process is alive, not whether the service works. A hung or compromised service keeps running unnoticed."
+              },
+              "help": {
+                "text": "Without a health check, systemd only knows whether the process is alive, not whether the service works. A hung or compromised service keeps running unnoticed.\n\nHow to fix: Add `HealthCmd=` with a cheap probe. Combine it with `HealthOnFailure=kill` and `Restart=on-failure` in `[Service]` so an unhealthy container heals itself.",
+                "markdown": "**Why it matters:** Without a health check, systemd only knows whether the process is alive, not whether the service works. A hung or compromised service keeps running unnoticed.\n\n**How to fix:** Add `HealthCmd=` with a cheap probe. Combine it with `HealthOnFailure=kill` and `Restart=on-failure` in `[Service]` so an unhealthy container heals itself."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS018.md",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "2.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS019",
+              "name": "no-memory-limit",
+              "shortDescription": {
+                "text": "The container has no memory limit."
+              },
+              "fullDescription": {
+                "text": "A container without a memory limit can exhaust the host's memory, by accident (a leak) or on purpose (denial of service), and take other services down with it."
+              },
+              "help": {
+                "text": "A container without a memory limit can exhaust the host's memory, by accident (a leak) or on purpose (denial of service), and take other services down with it.\n\nHow to fix: Set `Memory=` in `[Container]` (for example `Memory=512m`) or `MemoryMax=` in `[Service]`.",
+                "markdown": "**Why it matters:** A container without a memory limit can exhaust the host's memory, by accident (a leak) or on purpose (denial of service), and take other services down with it.\n\n**How to fix:** Set `Memory=` in `[Container]` (for example `Memory=512m`) or `MemoryMax=` in `[Service]`."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS019.md",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "2.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS020",
+              "name": "kernel-paths-unmasked",
+              "shortDescription": {
+                "text": "Kernel interfaces under /proc or /sys are unmasked."
+              },
+              "fullDescription": {
+                "text": "Podman masks paths such as /proc/kcore, /proc/keys and /sys/firmware because they leak kernel and host information or allow tampering with the host. `Unmask=ALL` removes every mask and also makes the read-only kernel paths writable."
+              },
+              "help": {
+                "text": "Podman masks paths such as /proc/kcore, /proc/keys and /sys/firmware because they leak kernel and host information or allow tampering with the host. `Unmask=ALL` removes every mask and also makes the read-only kernel paths writable.\n\nHow to fix: Remove `Unmask=` (and `--security-opt unmask=`). If one path is really needed, unmask only that path and suppress this rule with a reason.",
+                "markdown": "**Why it matters:** Podman masks paths such as /proc/kcore, /proc/keys and /sys/firmware because they leak kernel and host information or allow tampering with the host. `Unmask=ALL` removes every mask and also makes the read-only kernel paths writable.\n\n**How to fix:** Remove `Unmask=` (and `--security-opt unmask=`). If one path is really needed, unmask only that path and suppress this rule with a reason."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS020.md",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "QS021",
+              "name": "host-device-exposed",
+              "shortDescription": {
+                "text": "A host device is passed into the container."
+              },
+              "fullDescription": {
+                "text": "Device nodes bypass filesystem permissions and namespaces. Raw disks (/dev/sd*, /dev/nvme*, ...) and /dev/mem, /dev/kmem or /dev/port give direct access to the host's data and memory (error); any other device widens the kernel attack surface (warning)."
+              },
+              "help": {
+                "text": "Device nodes bypass filesystem permissions and namespaces. Raw disks (/dev/sd*, /dev/nvme*, ...) and /dev/mem, /dev/kmem or /dev/port give direct access to the host's data and memory (error); any other device widens the kernel attack surface (warning).\n\nHow to fix: Remove `AddDevice=` / `--device` unless the workload needs the hardware. Never pass raw disks or memory devices; mount a filesystem path instead. Suppress with a reason for devices that are required (for example a GPU or /dev/fuse).",
+                "markdown": "**Why it matters:** Device nodes bypass filesystem permissions and namespaces. Raw disks (/dev/sd*, /dev/nvme*, ...) and /dev/mem, /dev/kmem or /dev/port give direct access to the host's data and memory (error); any other device widens the kernel attack surface (warning).\n\n**How to fix:** Remove `AddDevice=` / `--device` unless the workload needs the hardware. Never pass raw disks or memory devices; mount a filesystem path instead. Suppress with a reason for devices that are required (for example a GPU or /dev/fuse)."
+              },
+              "helpUri": "https://github.com/ebourgess/quadsec/blob/main/docs/rules/QS021.md",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.0",
+                "tags": [
+                  "security"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "QS003",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "capabilities are not dropped; set DropCapability=all and add back only what is needed with AddCapability="
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS004",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "NoNewPrivileges is not enabled: processes can gain privileges through setuid binaries; set NoNewPrivileges=true"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS005",
+          "ruleIndex": 5,
+          "level": "note",
+          "message": {
+            "text": "root filesystem is writable; set ReadOnly=true and use Tmpfs= or a volume for scratch space"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS015",
+          "ruleIndex": 15,
+          "level": "warning",
+          "message": {
+            "text": "container runs as root in the host's user namespace; set User= to a non-root UID or isolate it with UserNS=auto"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS018",
+          "ruleIndex": 18,
+          "level": "note",
+          "message": {
+            "text": "no health check; add HealthCmd= (with HealthOnFailure=kill and Restart= for self-healing)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS019",
+          "ruleIndex": 19,
+          "level": "note",
+          "message": {
+            "text": "no memory limit; set Memory= in [Container] or MemoryMax= in [Service]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS009",
+          "ruleIndex": 9,
+          "level": "error",
+          "message": {
+            "text": "Podman socket bind-mounted (/run/podman/podman.sock): grants root-equivalent control of the host; use a socket proxy with an API allowlist"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS008",
+          "ruleIndex": 8,
+          "level": "error",
+          "message": {
+            "text": "sensitive host path %h (/home/<user>) bind-mounted read-write: the container can read and modify the host; mount a narrower path, read-only if possible"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS011",
+          "ruleIndex": 11,
+          "level": "error",
+          "message": {
+            "text": "SELinux relabel (:Z) of system path %h (/home/<user>): relabelling it can break the host (e.g. lock you out of SSH); mount a dedicated subdirectory instead"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS016",
+          "ruleIndex": 16,
+          "level": "warning",
+          "message": {
+            "text": "image name \"nginx:latest\" is not fully qualified: short names can resolve to an unintended registry; name the registry explicitly (e.g. docker.io/library/nginx)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS017",
+          "ruleIndex": 17,
+          "level": "warning",
+          "message": {
+            "text": "image uses mutable tag \":latest\"; pin a version or digest"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS013",
+          "ruleIndex": 13,
+          "level": "note",
+          "message": {
+            "text": "port 8080:80 is published on all interfaces; bind it to 127.0.0.1 if it sits behind a reverse proxy or tunnel"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS014",
+          "ruleIndex": 14,
+          "level": "warning",
+          "message": {
+            "text": "secret-looking variable DB_PASSWORD=*** set in plain text in Environment=; use `podman secret create` and Secret=name,type=env,target=DB_PASSWORD"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS002",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "dangerous capability CAP_SYS_ADMIN added: it can be used to escape the container; remove it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS002",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "capability CAP_NET_RAW added: it widens the attack surface; remove it unless the workload needs it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS006",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "SELinux separation disabled (SecurityLabelDisable=true); relabel bind mounts with :z or :Z instead"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QS012",
+          "ruleIndex": 12,
+          "level": "error",
+          "message": {
+            "text": "host PID namespace shared (PodmanArgs --pid=host): the container can see and signal every host process"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/bad.container",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

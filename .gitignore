@@ -1,4 +1,4 @@
 /quadsec
 /dist/
-*.sarif
+/quadsec.sarif
 coverage.out

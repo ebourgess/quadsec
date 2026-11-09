@@ -1,0 +1,6 @@
+- id: quadsec
+  name: quadsec
+  description: Security and hardening linter for Podman Quadlet unit files
+  entry: quadsec
+  language: golang
+  files: '\.(container|pod|build|volume|kube|network|image|conf)$'

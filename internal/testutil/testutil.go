@@ -6,6 +6,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -47,7 +48,21 @@ func Golden(t testing.TB, path, got string) {
 	if err != nil {
 		t.Fatalf("%v (run `go test ./... -update`)", err)
 	}
-	if string(want) != got {
-		t.Errorf("%s is out of date (run `go test ./... -update`)\n--- want\n%s\n--- got\n%s", path, want, got)
+	if string(want) == got {
+		return
+	}
+	wantLines, gotLines := strings.Split(string(want), "\n"), strings.Split(got, "\n")
+	for i := 0; i < len(wantLines) || i < len(gotLines); i++ {
+		var w, g string
+		if i < len(wantLines) {
+			w = wantLines[i]
+		}
+		if i < len(gotLines) {
+			g = gotLines[i]
+		}
+		if w != g {
+			t.Errorf("%s is out of date (run `go test ./... -update`); first difference at line %d:\n--- want\n%s\n--- got\n%s", path, i+1, w, g)
+			return
+		}
 	}
 }

@@ -1,0 +1,56 @@
+version: 2
+
+project_name: quadsec
+
+builds:
+  - main: ./cmd/quadsec
+    binary: quadsec
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/ebourgess/quadsec/internal/cli.version={{ .Version }}
+      - -X github.com/ebourgess/quadsec/internal/cli.commit={{ .FullCommit }}
+      - -X github.com/ebourgess/quadsec/internal/cli.date={{ .CommitDate }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    # No version in the name, so releases/latest/download/<asset> is stable
+    # (action.yml relies on it).
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+sboms:
+  - artifacts: archive
+
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - --bundle=${signature}
+      - ${artifact}
+      - --yes
+    artifacts: checksum
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+release:
+  github:
+    owner: ebourgess
+    name: quadsec

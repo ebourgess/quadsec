@@ -2,3 +2,4 @@
 # want: QS016
 ImageTag=myapp:1
 File=Containerfile
+SetWorkingDirectory=unit
