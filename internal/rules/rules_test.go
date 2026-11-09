@@ -294,3 +294,20 @@ func TestDeprecatedAndDuplicate(t *testing.T) {
 	}()
 	register(Rule{ID: "QS998"})
 }
+
+// TestDocSnippets keeps the examples on the rule pages honest: the bad
+// snippet must trigger its rule and the good one must not.
+func TestDocSnippets(t *testing.T) {
+	for _, r := range All() {
+		if r.Check == nil {
+			continue
+		}
+		bad, good := Snippets(r.ID)
+		if len(find(Run(spec(t, "doc.container", bad+"\n", 0, false)), r.ID)) == 0 {
+			t.Errorf("%s: bad snippet does not trigger the rule", r.ID)
+		}
+		if fs := find(Run(spec(t, "doc.container", good+"\n", 0, false)), r.ID); len(fs) != 0 {
+			t.Errorf("%s: good snippet triggers the rule: %+v", r.ID, fs)
+		}
+	}
+}

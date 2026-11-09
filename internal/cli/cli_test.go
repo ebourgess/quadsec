@@ -314,6 +314,14 @@ func TestMixedModesAndSkippedFiles(t *testing.T) {
 	if !strings.Contains(stderr, "skipping "+txt) {
 		t.Errorf("stderr = %q", stderr)
 	}
+	// Only stray .conf files (pre-commit passes every *.conf): nothing to do.
+	conf := write(t, dir, "nginx/nginx.conf", "worker_processes 1;\n")
+	if out, stderr, code := run(t, "", conf); code != 0 || stderr != "" || !strings.HasPrefix(out, "0 files, 0 errors") {
+		t.Errorf("stray .conf: exit %d, %q %q", code, out, stderr)
+	}
+	if _, _, code := run(t, "", conf, txt); code != 2 {
+		t.Errorf("stray .conf plus a non-unit file: exit %d, want 2", code)
+	}
 	// Arguments after "--" are paths even if they look like flags.
 	if _, _, code := run(t, "", "--fail-on", "none", "--", b); code != 0 {
 		t.Errorf("-- handling: exit %d", code)

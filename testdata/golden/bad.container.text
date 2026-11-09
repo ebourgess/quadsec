@@ -1,0 +1,18 @@
+examples/bad.container:4: note[QS003] capabilities are not dropped; set DropCapability=all and add back only what is needed with AddCapability=
+examples/bad.container:4: warning[QS004] NoNewPrivileges is not enabled: processes can gain privileges through setuid binaries; set NoNewPrivileges=true
+examples/bad.container:4: note[QS005] root filesystem is writable; set ReadOnly=true and use Tmpfs= or a volume for scratch space
+examples/bad.container:4: warning[QS015] container runs as root in the host's user namespace; set User= to a non-root UID or isolate it with UserNS=auto
+examples/bad.container:4: note[QS018] no health check; add HealthCmd= (with HealthOnFailure=kill and Restart= for self-healing)
+examples/bad.container:4: note[QS019] no memory limit; set Memory= in [Container] or MemoryMax= in [Service]
+examples/bad.container:7: error[QS009] Podman socket bind-mounted (/run/podman/podman.sock): grants root-equivalent control of the host; use a socket proxy with an API allowlist
+examples/bad.container:8: error[QS008] sensitive host path %h (/home/<user>) bind-mounted read-write: the container can read and modify the host; mount a narrower path, read-only if possible
+examples/bad.container:8: error[QS011] SELinux relabel (:Z) of system path %h (/home/<user>): relabelling it can break the host (e.g. lock you out of SSH); mount a dedicated subdirectory instead
+examples/bad.container:9: warning[QS016] image name "nginx:latest" is not fully qualified: short names can resolve to an unintended registry; name the registry explicitly (e.g. docker.io/library/nginx)
+examples/bad.container:9: warning[QS017] image uses mutable tag ":latest"; pin a version or digest
+examples/bad.container:10: note[QS013] port 8080:80 is published on all interfaces; bind it to 127.0.0.1 if it sits behind a reverse proxy or tunnel
+examples/bad.container:11: warning[QS014] secret-looking variable DB_PASSWORD=*** set in plain text in Environment=; use `podman secret create` and Secret=name,type=env,target=DB_PASSWORD
+examples/bad.container:12: error[QS002] dangerous capability CAP_SYS_ADMIN added: it can be used to escape the container; remove it
+examples/bad.container:12: warning[QS002] capability CAP_NET_RAW added: it widens the attack surface; remove it unless the workload needs it
+examples/bad.container:13: error[QS006] SELinux separation disabled (SecurityLabelDisable=true); relabel bind mounts with :z or :Z instead
+examples/bad.container:14: error[QS012] host PID namespace shared (PodmanArgs --pid=host): the container can see and signal every host process
+1 file, 6 errors, 6 warnings, 5 notes (mode: rootful, assumed)

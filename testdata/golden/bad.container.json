@@ -1,0 +1,149 @@
+{
+  "version": "1.2.3",
+  "mode": "rootful",
+  "modeAssumed": true,
+  "findings": [
+    {
+      "rule": "QS003",
+      "name": "capabilities-not-dropped",
+      "severity": "note",
+      "message": "capabilities are not dropped; set DropCapability=all and add back only what is needed with AddCapability=",
+      "file": "examples/bad.container",
+      "line": 4
+    },
+    {
+      "rule": "QS004",
+      "name": "no-new-privileges-disabled",
+      "severity": "warning",
+      "message": "NoNewPrivileges is not enabled: processes can gain privileges through setuid binaries; set NoNewPrivileges=true",
+      "file": "examples/bad.container",
+      "line": 4
+    },
+    {
+      "rule": "QS005",
+      "name": "writable-root-filesystem",
+      "severity": "note",
+      "message": "root filesystem is writable; set ReadOnly=true and use Tmpfs= or a volume for scratch space",
+      "file": "examples/bad.container",
+      "line": 4
+    },
+    {
+      "rule": "QS015",
+      "name": "runs-as-root",
+      "severity": "warning",
+      "message": "container runs as root in the host's user namespace; set User= to a non-root UID or isolate it with UserNS=auto",
+      "file": "examples/bad.container",
+      "line": 4
+    },
+    {
+      "rule": "QS018",
+      "name": "missing-healthcheck",
+      "severity": "note",
+      "message": "no health check; add HealthCmd= (with HealthOnFailure=kill and Restart= for self-healing)",
+      "file": "examples/bad.container",
+      "line": 4
+    },
+    {
+      "rule": "QS019",
+      "name": "no-memory-limit",
+      "severity": "note",
+      "message": "no memory limit; set Memory= in [Container] or MemoryMax= in [Service]",
+      "file": "examples/bad.container",
+      "line": 4
+    },
+    {
+      "rule": "QS009",
+      "name": "container-runtime-socket-mounted",
+      "severity": "error",
+      "message": "Podman socket bind-mounted (/run/podman/podman.sock): grants root-equivalent control of the host; use a socket proxy with an API allowlist",
+      "file": "examples/bad.container",
+      "line": 7
+    },
+    {
+      "rule": "QS008",
+      "name": "sensitive-host-path-mounted",
+      "severity": "error",
+      "message": "sensitive host path %h (/home/<user>) bind-mounted read-write: the container can read and modify the host; mount a narrower path, read-only if possible",
+      "file": "examples/bad.container",
+      "line": 8
+    },
+    {
+      "rule": "QS011",
+      "name": "selinux-relabel-system-path",
+      "severity": "error",
+      "message": "SELinux relabel (:Z) of system path %h (/home/<user>): relabelling it can break the host (e.g. lock you out of SSH); mount a dedicated subdirectory instead",
+      "file": "examples/bad.container",
+      "line": 8
+    },
+    {
+      "rule": "QS016",
+      "name": "unqualified-image-name",
+      "severity": "warning",
+      "message": "image name \"nginx:latest\" is not fully qualified: short names can resolve to an unintended registry; name the registry explicitly (e.g. docker.io/library/nginx)",
+      "file": "examples/bad.container",
+      "line": 9
+    },
+    {
+      "rule": "QS017",
+      "name": "mutable-image-tag",
+      "severity": "warning",
+      "message": "image uses mutable tag \":latest\"; pin a version or digest",
+      "file": "examples/bad.container",
+      "line": 9
+    },
+    {
+      "rule": "QS013",
+      "name": "port-published-all-interfaces",
+      "severity": "note",
+      "message": "port 8080:80 is published on all interfaces; bind it to 127.0.0.1 if it sits behind a reverse proxy or tunnel",
+      "file": "examples/bad.container",
+      "line": 10
+    },
+    {
+      "rule": "QS014",
+      "name": "plaintext-secret-in-environment",
+      "severity": "warning",
+      "message": "secret-looking variable DB_PASSWORD=*** set in plain text in Environment=; use `podman secret create` and Secret=name,type=env,target=DB_PASSWORD",
+      "file": "examples/bad.container",
+      "line": 11
+    },
+    {
+      "rule": "QS002",
+      "name": "dangerous-capability",
+      "severity": "error",
+      "message": "dangerous capability CAP_SYS_ADMIN added: it can be used to escape the container; remove it",
+      "file": "examples/bad.container",
+      "line": 12
+    },
+    {
+      "rule": "QS002",
+      "name": "dangerous-capability",
+      "severity": "warning",
+      "message": "capability CAP_NET_RAW added: it widens the attack surface; remove it unless the workload needs it",
+      "file": "examples/bad.container",
+      "line": 12
+    },
+    {
+      "rule": "QS006",
+      "name": "selinux-separation-disabled",
+      "severity": "error",
+      "message": "SELinux separation disabled (SecurityLabelDisable=true); relabel bind mounts with :z or :Z instead",
+      "file": "examples/bad.container",
+      "line": 13
+    },
+    {
+      "rule": "QS012",
+      "name": "host-namespace-shared",
+      "severity": "error",
+      "message": "host PID namespace shared (PodmanArgs --pid=host): the container can see and signal every host process",
+      "file": "examples/bad.container",
+      "line": 14
+    }
+  ],
+  "summary": {
+    "files": 1,
+    "errors": 6,
+    "warnings": 6,
+    "notes": 5
+  }
+}

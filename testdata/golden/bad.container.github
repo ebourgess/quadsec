@@ -1,0 +1,17 @@
+::notice file=examples/bad.container,line=4,title=QS003 capabilities-not-dropped::capabilities are not dropped; set DropCapability=all and add back only what is needed with AddCapability=
+::warning file=examples/bad.container,line=4,title=QS004 no-new-privileges-disabled::NoNewPrivileges is not enabled: processes can gain privileges through setuid binaries; set NoNewPrivileges=true
+::notice file=examples/bad.container,line=4,title=QS005 writable-root-filesystem::root filesystem is writable; set ReadOnly=true and use Tmpfs= or a volume for scratch space
+::warning file=examples/bad.container,line=4,title=QS015 runs-as-root::container runs as root in the host's user namespace; set User= to a non-root UID or isolate it with UserNS=auto
+::notice file=examples/bad.container,line=4,title=QS018 missing-healthcheck::no health check; add HealthCmd= (with HealthOnFailure=kill and Restart= for self-healing)
+::notice file=examples/bad.container,line=4,title=QS019 no-memory-limit::no memory limit; set Memory= in [Container] or MemoryMax= in [Service]
+::error file=examples/bad.container,line=7,title=QS009 container-runtime-socket-mounted::Podman socket bind-mounted (/run/podman/podman.sock): grants root-equivalent control of the host; use a socket proxy with an API allowlist
+::error file=examples/bad.container,line=8,title=QS008 sensitive-host-path-mounted::sensitive host path %25h (/home/<user>) bind-mounted read-write: the container can read and modify the host; mount a narrower path, read-only if possible
+::error file=examples/bad.container,line=8,title=QS011 selinux-relabel-system-path::SELinux relabel (:Z) of system path %25h (/home/<user>): relabelling it can break the host (e.g. lock you out of SSH); mount a dedicated subdirectory instead
+::warning file=examples/bad.container,line=9,title=QS016 unqualified-image-name::image name "nginx:latest" is not fully qualified: short names can resolve to an unintended registry; name the registry explicitly (e.g. docker.io/library/nginx)
+::warning file=examples/bad.container,line=9,title=QS017 mutable-image-tag::image uses mutable tag ":latest"; pin a version or digest
+::notice file=examples/bad.container,line=10,title=QS013 port-published-all-interfaces::port 8080:80 is published on all interfaces; bind it to 127.0.0.1 if it sits behind a reverse proxy or tunnel
+::warning file=examples/bad.container,line=11,title=QS014 plaintext-secret-in-environment::secret-looking variable DB_PASSWORD=*** set in plain text in Environment=; use `podman secret create` and Secret=name,type=env,target=DB_PASSWORD
+::error file=examples/bad.container,line=12,title=QS002 dangerous-capability::dangerous capability CAP_SYS_ADMIN added: it can be used to escape the container; remove it
+::warning file=examples/bad.container,line=12,title=QS002 dangerous-capability::capability CAP_NET_RAW added: it widens the attack surface; remove it unless the workload needs it
+::error file=examples/bad.container,line=13,title=QS006 selinux-separation-disabled::SELinux separation disabled (SecurityLabelDisable=true); relabel bind mounts with :z or :Z instead
+::error file=examples/bad.container,line=14,title=QS012 host-namespace-shared::host PID namespace shared (PodmanArgs --pid=host): the container can see and signal every host process

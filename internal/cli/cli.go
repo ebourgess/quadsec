@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/ebourgess/quadsec/internal/ignore"
@@ -219,7 +220,16 @@ func check(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return fail(stderr, "%v", err)
 	}
+	// A .conf file that is not a drop-in of a unit (say nginx.conf handed over
+	// by pre-commit) is not an error.
+	strayConf := 0
 	for _, s := range skipped {
+		if filepath.Ext(s) == ".conf" {
+			strayConf++
+			if !c.debug {
+				continue
+			}
+		}
 		fmt.Fprintf(stderr, "quadsec: skipping %s: not a Quadlet unit file\n", s)
 	}
 	for _, p := range units {
@@ -229,7 +239,7 @@ func check(args []string, stdout, stderr io.Writer) int {
 		}
 		specs = append(specs, spec)
 	}
-	if len(specs) == 0 {
+	if len(specs) == 0 && (strayConf == 0 || strayConf != len(paths)) {
 		return fail(stderr, "no lintable files found")
 	}
 
@@ -261,11 +271,15 @@ func check(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	rules.Sort(res.Findings)
-	res.Mode = "mixed"
-	if len(modes) == 1 {
+	switch len(modes) {
+	case 0:
+		res.Mode = mode.String()
+	case 1:
 		for m := range modes {
 			res.Mode = m
 		}
+	default:
+		res.Mode = "mixed"
 	}
 
 	// Report.
