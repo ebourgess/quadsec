@@ -1,0 +1,5 @@
+[Volume]
+Type=bind
+# want: QS008
+Device=/home
+Options=bind

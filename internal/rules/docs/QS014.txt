@@ -1,0 +1,6 @@
+[Container]
+Environment=DB_PASSWORD=hunter2
+---
+[Container]
+# podman secret create db-password -
+Secret=db-password,type=env,target=DB_PASSWORD

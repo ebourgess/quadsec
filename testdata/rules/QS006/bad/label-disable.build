@@ -1,0 +1,4 @@
+[Build]
+ImageTag=localhost/app:1
+File=Containerfile
+PodmanArgs=--security-opt label=disable

@@ -1,0 +1,7 @@
+[Container]
+# quadsec:ignore QS999
+PublishPort=8080:80
+---
+[Container]
+# quadsec:ignore QS013 -- public web server
+PublishPort=8080:80

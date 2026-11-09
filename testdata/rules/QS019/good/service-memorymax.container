@@ -1,0 +1,5 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+
+[Service]
+MemoryMax=1G

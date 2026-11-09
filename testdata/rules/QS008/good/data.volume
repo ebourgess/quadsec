@@ -1,0 +1,4 @@
+[Volume]
+Type=bind
+Device=/srv/data
+Options=bind

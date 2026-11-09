@@ -1,0 +1,3 @@
+[Container]
+# want: QS017
+Image=docker.io/library/nginx:latest

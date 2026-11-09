@@ -1,0 +1,20 @@
+[Unit]
+Description=Deliberately insecure example
+
+[Container]
+Image=nginx
+ContainerName=bad
+Volume=/run/podman/podman.sock:/var/run/docker.sock
+Volume=%h:/data:Z
+Image=nginx:latest
+PublishPort=8080:80
+Environment=DB_PASSWORD=hunter2 TZ=Europe/Berlin
+AddCapability=SYS_ADMIN NET_RAW
+SecurityLabelDisable=true
+PodmanArgs=--pid=host
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

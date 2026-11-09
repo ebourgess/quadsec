@@ -1,0 +1,5 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+AddCapability=SYS_ADMIN
+AddCapability=
+AddCapability=CHOWN

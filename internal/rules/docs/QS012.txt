@@ -1,0 +1,7 @@
+[Container]
+Network=host
+PodmanArgs=--pid=host
+---
+[Container]
+Network=app.network
+PublishPort=127.0.0.1:8080:80

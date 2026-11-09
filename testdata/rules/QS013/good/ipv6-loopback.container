@@ -1,0 +1,4 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+PublishPort=[::1]:8080:80
+PublishPort=192.168.1.10::80/udp

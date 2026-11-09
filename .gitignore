@@ -1,0 +1,4 @@
+/quadsec
+/dist/
+*.sarif
+coverage.out

@@ -1,0 +1,4 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+Volume=/etc/localtime:/etc/localtime:ro
+Volume=/etc/ssl/certs:/etc/ssl/certs:ro

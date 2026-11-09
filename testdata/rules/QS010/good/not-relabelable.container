@@ -1,0 +1,6 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+Volume=data.volume:/data
+Volume=/etc/localtime:/etc/localtime:ro
+Volume=/dev/dri:/dev/dri
+Volume=/run/podman/podman.sock:/run/podman.sock

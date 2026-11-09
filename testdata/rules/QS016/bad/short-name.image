@@ -1,0 +1,3 @@
+[Image]
+# want: QS016
+Image=redis:7

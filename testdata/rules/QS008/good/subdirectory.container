@@ -1,0 +1,5 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+Volume=%h/app/data:/data:Z
+Mount=type=bind,src=/srv/www,dst=/www,relabel=shared
+Mount=type=tmpfs,destination=/tmp

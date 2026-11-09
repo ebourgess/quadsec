@@ -1,0 +1,7 @@
+[Container]
+Volume=/etc:/host/etc
+Volume=%h/.ssh:/ssh:ro
+---
+[Container]
+Volume=%h/app/config:/config:ro,Z
+Volume=app-data.volume:/data

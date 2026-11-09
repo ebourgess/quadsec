@@ -1,0 +1,10 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+---
+[Container]
+Image=docker.io/library/nginx:1.27
+HealthCmd=wget -qO- http://127.0.0.1:8080/ || exit 1
+HealthOnFailure=kill
+
+[Service]
+Restart=on-failure

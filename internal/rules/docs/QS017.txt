@@ -1,0 +1,5 @@
+[Container]
+Image=docker.io/library/nginx:latest
+---
+[Container]
+Image=docker.io/library/nginx:1.27

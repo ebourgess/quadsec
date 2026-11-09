@@ -1,0 +1,5 @@
+[Container]
+SeccompProfile=unconfined
+---
+[Container]
+SeccompProfile=/etc/containers/seccomp-web.json

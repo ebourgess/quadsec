@@ -1,0 +1,7 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+PidsLimit=100
+PodmanArgs=--cpus 2
+
+[Service]
+CPUQuota=50%

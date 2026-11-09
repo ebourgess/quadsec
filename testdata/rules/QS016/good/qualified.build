@@ -1,0 +1,3 @@
+[Build]
+ImageTag=localhost/myapp:1
+File=Containerfile

@@ -1,0 +1,5 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+Volume=/srv/a:/a:Z
+PublishPort=127.0.0.1:8080:80
+Memory=128m

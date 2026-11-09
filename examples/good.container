@@ -1,0 +1,20 @@
+[Container]
+Image=docker.io/library/nginx:1.27-alpine
+ContainerName=web
+User=101
+UserNS=auto
+ReadOnly=true
+ReadOnlyTmpfs=true
+NoNewPrivileges=true
+DropCapability=all
+AddCapability=NET_BIND_SERVICE
+Volume=web-data.volume:/usr/share/nginx/html:ro
+Volume=%h/web/conf:/etc/nginx/conf.d:ro,Z
+PublishPort=127.0.0.1:8080:8080
+Secret=web-api-token,type=env,target=API_TOKEN
+HealthCmd=wget -qO- http://127.0.0.1:8080/ || exit 1
+HealthOnFailure=kill
+Memory=256m
+
+[Service]
+Restart=always

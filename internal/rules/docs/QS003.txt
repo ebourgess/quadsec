@@ -1,0 +1,7 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+---
+[Container]
+Image=docker.io/library/nginx:1.27
+DropCapability=all
+AddCapability=NET_BIND_SERVICE

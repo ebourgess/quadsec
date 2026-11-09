@@ -1,0 +1,3 @@
+[Volume]
+Type=ext4
+Device=/dev/vg0/data

@@ -1,0 +1,4 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+# want: QS008
+Volume=/etc:/host/etc

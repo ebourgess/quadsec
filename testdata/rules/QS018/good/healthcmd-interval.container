@@ -1,0 +1,4 @@
+[Container]
+Image=docker.io/library/nginx:1.27
+HealthCmd=/usr/bin/healthcheck
+HealthInterval=30s

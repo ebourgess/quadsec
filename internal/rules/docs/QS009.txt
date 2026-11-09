@@ -1,0 +1,7 @@
+[Container]
+Volume=/run/podman/podman.sock:/var/run/docker.sock:ro
+---
+[Container]
+# talk to a socket proxy that only allows the endpoints you need
+Environment=DOCKER_HOST=tcp://socket-proxy:2375
+Network=proxy.network

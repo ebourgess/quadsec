@@ -1,0 +1,3 @@
+[Image]
+# want: QS017
+Image=quay.io/prometheus/prometheus:latest

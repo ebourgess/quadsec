@@ -1,0 +1,6 @@
+[Container]
+AddCapability=SYS_ADMIN NET_RAW
+---
+[Container]
+DropCapability=all
+AddCapability=NET_BIND_SERVICE

@@ -1,0 +1,4 @@
+[Pod]
+PodName=web
+# want: QS006
+PodmanArgs=--security-opt=label=type:unconfined_t
