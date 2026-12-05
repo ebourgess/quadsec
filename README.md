@@ -153,7 +153,7 @@ The field names are stable. `mode` is `rootful`, `rootless` or `mixed`; `modeAss
 | [QS021](docs/rules/QS021.md) | host-device-exposed | warning | .container, .build | A host device is passed into the container. |
 <!-- rules:end -->
 
-**What the rules are based on:** [docs/SOURCES.md](docs/SOURCES.md) lists, rule by rule, the published guidance that supports it (a Docker security benchmark, OWASP, NIST SP 800-190, the Podman man pages) and which parts are quadsec's own judgment. quadsec is a hardening linter, not a compliance tool.
+**What the rules are based on:** [docs/SOURCES.md](docs/SOURCES.md) lists, rule by rule, the published guidance that supports it (OWASP, NIST SP 800-190, the Podman man pages) and which parts are quadsec's own judgment. quadsec is a hardening linter, not a compliance tool.
 
 Rules with two severities report the higher one for the dangerous cases (for example QS002 is an error for `SYS_ADMIN` and a warning for `NET_RAW`); the table shows the default.
 

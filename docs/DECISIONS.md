@@ -63,7 +63,7 @@ Only the flags listed in the spec are recognised. An unknown flag's value is not
 
 ## References
 
-Rule pages link the exact key in `podman-systemd.unit(5)` and the matching option in `podman-run(1)` (the anchors were checked against docs.podman.io).  is cited as the Docker Benchmark as a whole: its control numbers change between versions and the controls have no stable public URLs.
+Rule pages link the exact key in `podman-systemd.unit(5)` and the matching option in `podman-run(1)` (the anchors were checked against docs.podman.io).
 
 ## Suppression
 
