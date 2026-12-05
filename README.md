@@ -1,10 +1,12 @@
 # quadsec
 
-`quadsec` is a security and hardening linter for [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html) unit files (`.container`, `.pod`, `.build`, `.volume`, `.kube`, `.network`, `.image`). It does for Quadlet what Hadolint does for Dockerfiles and kube-linter does for Kubernetes manifests: it flags privileged containers, dangerous capabilities, disabled SELinux, sensitive bind mounts, exposed runtime sockets, host namespaces, plaintext secrets, mutable image tags and more. It is a single static binary with no dependencies, runs offline without Podman, and reports as text, JSON, SARIF or GitHub annotations.
+`quadsec` is a security linter for [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html) unit files — the `.container`, `.pod`, `.build`, `.volume`, `.kube`, `.network` and `.image` files that systemd turns into containers. It reads them the way Quadlet does, drop-ins included, and flags the things that quietly give a container more access to the host than you meant: `--privileged`, disabled SELinux or seccomp, sensitive bind mounts, the runtime socket, host namespaces, secrets in plain text, `latest` image tags.
 
-## Why not quadlet-lint?
+Think of it as Hadolint for Dockerfiles or kube-linter for Kubernetes manifests, but for Quadlet. It's a single static binary with no dependencies — it runs offline and doesn't need Podman installed — and reports as text, JSON, SARIF or GitHub annotations.
 
-Use both. [quadlet-lint](https://karoltheguy.github.io/quadlet-lint/) and `quadlet -dryrun` check **syntax and schema**: unknown keys, missing keys, conflicting keys. `quadsec` checks **security posture** and deliberately does not validate syntax: it skips lines it cannot parse.
+## Validators already exist — this is different
+
+`quadlet -dryrun` and [quadlet-lint](https://karoltheguy.github.io/quadlet-lint/) tell you whether a unit is *valid*: unknown keys, missing keys, conflicting keys. `quadsec` asks a different question — is it *safe*? It doesn't validate syntax; lines it can't parse are skipped (run with `--debug` to see them). Use both.
 
 ## Install
 
@@ -12,8 +14,8 @@ Use both. [quadlet-lint](https://karoltheguy.github.io/quadlet-lint/) and `quadl
 # Go
 go install github.com/ebourgess/quadsec/cmd/quadsec@latest
 
-# Release binary (linux/darwin, amd64/arm64): download from
-# https://github.com/ebourgess/quadsec/releases and verify it against checksums.txt
+# Release binary (linux/darwin, amd64/arm64) from
+# https://github.com/ebourgess/quadsec/releases — verify against checksums.txt
 
 # Container
 podman run --rm -v "$PWD:/src:ro,Z" -w /src ghcr.io/ebourgess/quadsec .
@@ -33,29 +35,16 @@ repos:
 
 ```console
 $ quadsec examples/bad.container
-examples/bad.container:4: note[QS003] capabilities are not dropped; set DropCapability=all and add back only what is needed with AddCapability=
 examples/bad.container:4: warning[QS004] NoNewPrivileges is not enabled: processes can gain privileges through setuid binaries; set NoNewPrivileges=true
-examples/bad.container:4: note[QS005] root filesystem is writable; set ReadOnly=true and use Tmpfs= or a volume for scratch space
-examples/bad.container:4: warning[QS015] container runs as root in the host's user namespace; set User= to a non-root UID or isolate it with UserNS=auto
-examples/bad.container:4: note[QS018] no health check; add HealthCmd= (with HealthOnFailure=kill and Restart= for self-healing)
-examples/bad.container:4: note[QS019] no memory limit; set Memory= in [Container] or MemoryMax= in [Service]
 examples/bad.container:7: error[QS009] Podman socket bind-mounted (/run/podman/podman.sock): grants root-equivalent control of the host; use a socket proxy with an API allowlist
 examples/bad.container:8: error[QS008] sensitive host path %h (/home/<user>) bind-mounted read-write: the container can read and modify the host; mount a narrower path, read-only if possible
-examples/bad.container:8: error[QS011] SELinux relabel (:Z) of system path %h (/home/<user>): relabelling it can break the host (e.g. lock you out of SSH); mount a dedicated subdirectory instead
-examples/bad.container:9: warning[QS016] image name "nginx:latest" is not fully qualified: short names can resolve to an unintended registry; name the registry explicitly (e.g. docker.io/library/nginx)
-examples/bad.container:9: warning[QS017] image uses mutable tag ":latest"; pin a version or digest
-examples/bad.container:10: note[QS013] port 8080:80 is published on all interfaces; bind it to 127.0.0.1 if it sits behind a reverse proxy or tunnel
 examples/bad.container:11: warning[QS014] secret-looking variable DB_PASSWORD=*** set in plain text in Environment=; use `podman secret create` and Secret=name,type=env,target=DB_PASSWORD
 examples/bad.container:12: error[QS002] dangerous capability CAP_SYS_ADMIN added: it can be used to escape the container; remove it
-examples/bad.container:12: warning[QS002] capability CAP_NET_RAW added: it widens the attack surface; remove it unless the workload needs it
-examples/bad.container:13: error[QS006] SELinux separation disabled (SecurityLabelDisable=true); relabel bind mounts with :z or :Z instead
-examples/bad.container:14: error[QS012] host PID namespace shared (PodmanArgs --pid=host): the container can see and signal every host process
+...
 1 file, 6 errors, 6 warnings, 5 notes (mode: rootful, assumed)
 ```
 
-[`examples/good.container`](examples/good.container) shows a hardened unit that passes with no findings.
-
-Findings about a *missing* setting (no `User=`, no health check, ...) point at the `[Container]` section header.
+[`examples/good.container`](examples/good.container) is a hardened unit that passes with no findings. Findings about a *missing* setting (no `User=`, no health check, ...) point at the `[Container]` section header.
 
 ## Usage
 
@@ -66,7 +55,7 @@ quadsec explain QS008
 quadsec version
 ```
 
-Directories are walked recursively; hidden directories, `vendor/` and drop-in directories (`*.d/`) are not linted on their own. Flags may come before or after the paths.
+Directories are walked recursively, but hidden directories, `vendor/` and drop-in directories (`*.d/`) are not linted on their own. Flags can go before or after the paths.
 
 | Flag | Default | Meaning |
 |---|---|---|
@@ -93,11 +82,11 @@ Directories are walked recursively; hidden directories, `vendor/` and drop-in di
 
 ### Rootful or rootless
 
-Some rules depend on whether the unit runs under rootful or rootless Podman (root in a rootless container is only your own user). With `--mode auto`, quadsec looks at the path: units under `~/.config/containers/systemd/` or `/etc/containers/systemd/users/` are rootless, units under `/etc/containers/systemd/` are rootful. Anywhere else (a Git checkout, for example) the mode is unknown and quadsec assumes rootful, the stricter case; the summary line then says `mode: rootful, assumed`. Pass `--mode rootless` if your repository holds user units.
+Some rules care whether the unit runs under rootful or rootless Podman — root inside a rootless container is just your own user, not the host's. With `--mode auto` quadsec guesses from the path: units under `~/.config/containers/systemd/` or `/etc/containers/systemd/users/` are rootless, units under `/etc/containers/systemd/` are rootful. Anywhere else (a Git checkout, say) it can't tell, so it assumes rootful — the stricter case — and says so in the summary: `mode: rootful, assumed`. Pass `--mode rootless` if your repository holds user units.
 
 ### Drop-ins
 
-quadsec merges drop-in files the way Quadlet does (`container.d/`, `foo-.container.d/`, `foo-bar.container.d/`, with `Key=` resets), and findings point at the drop-in file and line that set the offending value. Passing a drop-in `.conf` file as an argument lints the unit it belongs to.
+Drop-ins (`container.d/`, `foo-.container.d/`, `foo-bar.container.d/`) are merged the way Quadlet merges them, `Key=` resets included, and a finding points at the exact drop-in file and line that set the offending value. Passing a `.conf` file directly lints the unit it belongs to.
 
 ### JSON output
 
@@ -124,7 +113,7 @@ The field names are stable. `mode` is `rootful`, `rootless` or `mixed`; `modeAss
 
 ## Rules
 
-`quadsec explain QSxxx` prints the full page of a rule: why it matters, a bad and a good example, and how to fix it.
+`quadsec explain QSxxx` prints a rule's full page: why it matters, a bad and a good example, and how to fix it.
 
 <!-- rules:start (generated by go generate ./...; do not edit) -->
 | ID | Name | Severity | Applies to | Summary |
@@ -217,7 +206,7 @@ quadsec --fail-on error .                                   # gate on errors onl
 - **No syntax validation, no image scanning, no look at the running host.** Use quadlet-lint, Trivy or Grype for those.
 - Template instances get their `name@instance.container.d/` drop-ins only when a `name@instance.container` file exists.
 
-See [docs/DECISIONS.md](docs/DECISIONS.md) for where the implementation interprets or departs from the original spec.
+See [docs/DECISIONS.md](docs/DECISIONS.md) for the judgment calls behind the implementation.
 
 ## Development
 
@@ -231,4 +220,4 @@ Each rule lives in `internal/rules/qsNNN_*.go`, with fixtures in `testdata/rules
 
 ## License
 
-[Apache-2.0](LICENSE). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+[MIT](LICENSE). To report a vulnerability, see [SECURITY.md](SECURITY.md).

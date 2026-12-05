@@ -4,7 +4,7 @@ Where the implementation fills a gap in, or departs from, the original brief.
 
 ## Open decisions from the spec (defaults taken)
 
-1. License: Apache-2.0.
+1. License: MIT.
 2. Default `--fail-on`: `warning`.
 3. The note rules (QS003, QS005, QS018, QS019) are in the default output; `--min-severity warning` hides them.
 4. Name: `quadsec`.
