@@ -1,6 +1,6 @@
 # Decisions
 
-Where the implementation interprets `the original brief`, fills a gap, or departs from it.
+Where the implementation fills a gap in, or departs from, the original brief.
 
 ## Open decisions from the spec (defaults taken)
 

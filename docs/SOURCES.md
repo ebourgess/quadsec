@@ -4,7 +4,7 @@ This page exists so that someone can vouch for quadsec's rules. It says, rule by
 
 ## How to read this, honestly
 
-- **The rules were specified first and sourced afterwards.** The rule table in `the original brief` was written from general container-hardening practice. The sources below were then fetched and read on **2026-11-09**, and each rule was compared against them. Nothing here claims a rule was *derived* from a standard.
+- **The rules were specified first and sourced afterwards.** The rules were written from general container-hardening practice. The sources below were then fetched and read on **2026-11-09**, and each rule was compared against them. Nothing here claims a rule was *derived* from a standard.
 - **Only fetched documents are cited.** If a claim could not be matched to a document that was actually retrieved, it is listed under [Claims without a source](#claims-without-a-source).
 - **Most sources are about Docker.** OWASP and NIST describe Docker or containers in general. Applying them to Podman Quadlet is an analogy; it is a close one, since the kernel mechanisms are the same, but it is still an analogy.
 - **quadsec is not a compliance tool.** A clean run does not mean a unit is certified against any standard.

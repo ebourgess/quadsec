@@ -1,6 +1,6 @@
 # quadsec: notes for coding agents
 
-`the original brief` is the brief; `docs/DECISIONS.md` records where the implementation interprets or departs from it. Runtime code uses the Go standard library only: never add a `require` to `go.mod`.
+`docs/DECISIONS.md` records where the implementation interprets or departs from the original brief. Runtime code uses the Go standard library only: never add a `require` to `go.mod`.
 
 ## Verify before committing
 
