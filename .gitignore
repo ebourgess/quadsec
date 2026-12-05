@@ -3,3 +3,5 @@
 /quadsec.sarif
 coverage.out
 /rules.test
+# unpublished drafts
+/drafts/
