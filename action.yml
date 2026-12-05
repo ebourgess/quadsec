@@ -10,7 +10,7 @@ inputs:
     description: Files or directories to lint (space-separated)
     default: "."
   version:
-    description: quadsec release tag to use (for example v0.1.0), or "latest"
+    description: quadsec release tag to use (for example v1.0.0), or "latest"
     default: latest
   fail-on:
     description: "Lowest severity that fails the step: error, warning, note or none"

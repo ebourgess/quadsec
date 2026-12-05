@@ -1,12 +1,12 @@
 # quadsec
 
-`quadsec` is a security linter for [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html) unit files — the `.container`, `.pod`, `.build`, `.volume`, `.kube`, `.network` and `.image` files that systemd turns into containers. It reads them the way Quadlet does, drop-ins included, and flags the things that quietly give a container more access to the host than you meant: `--privileged`, disabled SELinux or seccomp, sensitive bind mounts, the runtime socket, host namespaces, secrets in plain text, `latest` image tags.
+`quadsec` is a security linter for [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html) unit files, namely the `.container`, `.pod`, `.build`, `.volume`, `.kube`, `.network` and `.image` files that systemd turns into containers. It reads them the way Quadlet does, drop-ins included, and flags the things that quietly give a container more access to the host than you meant: `--privileged`, disabled SELinux or seccomp, sensitive bind mounts, the runtime socket, host namespaces, secrets in plain text, `latest` image tags.
 
-Think of it as Hadolint for Dockerfiles or kube-linter for Kubernetes manifests, but for Quadlet. It's a single static binary with no dependencies — it runs offline and doesn't need Podman installed — and reports as text, JSON, SARIF or GitHub annotations.
+Think of it as Hadolint for Dockerfiles or kube-linter for Kubernetes manifests, but for Quadlet. It's a single static binary with no dependencies, it runs offline and doesn't need Podman installed, and it reports as text, JSON, SARIF or GitHub annotations.
 
-## Validators already exist — this is different
+## Validators already exist, but this is different
 
-`quadlet -dryrun` and [quadlet-lint](https://karoltheguy.github.io/quadlet-lint/) tell you whether a unit is *valid*: unknown keys, missing keys, conflicting keys. `quadsec` asks a different question — is it *safe*? It doesn't validate syntax; lines it can't parse are skipped (run with `--debug` to see them). Use both.
+`quadlet -dryrun` and [quadlet-lint](https://karoltheguy.github.io/quadlet-lint/) tell you whether a unit is *valid*: unknown keys, missing keys, conflicting keys. `quadsec` asks a different question: is it *safe*? It doesn't validate syntax; lines it can't parse are skipped (run with `--debug` to see them). Use both.
 
 ## Install
 
@@ -15,7 +15,7 @@ Think of it as Hadolint for Dockerfiles or kube-linter for Kubernetes manifests,
 go install github.com/ebourgess/quadsec/cmd/quadsec@latest
 
 # Release binary (linux/darwin, amd64/arm64) from
-# https://github.com/ebourgess/quadsec/releases — verify against checksums.txt
+# https://github.com/ebourgess/quadsec/releases (verify against checksums.txt)
 
 # Container
 podman run --rm -v "$PWD:/src:ro,Z" -w /src ghcr.io/ebourgess/quadsec .
@@ -26,7 +26,7 @@ As a [pre-commit](https://pre-commit.com) hook:
 ```yaml
 repos:
   - repo: https://github.com/ebourgess/quadsec
-    rev: v0.1.0 # use the latest release tag
+    rev: v1.0.0 # use the latest release tag
     hooks:
       - id: quadsec
 ```
@@ -82,7 +82,7 @@ Directories are walked recursively, but hidden directories, `vendor/` and drop-i
 
 ### Rootful or rootless
 
-Some rules care whether the unit runs under rootful or rootless Podman — root inside a rootless container is just your own user, not the host's. With `--mode auto` quadsec guesses from the path: units under `~/.config/containers/systemd/` or `/etc/containers/systemd/users/` are rootless, units under `/etc/containers/systemd/` are rootful. Anywhere else (a Git checkout, say) it can't tell, so it assumes rootful — the stricter case — and says so in the summary: `mode: rootful, assumed`. Pass `--mode rootless` if your repository holds user units.
+Some rules care whether the unit runs under rootful or rootless Podman: root inside a rootless container is just your own user, not the host's. With `--mode auto` quadsec guesses from the path: units under `~/.config/containers/systemd/` or `/etc/containers/systemd/users/` are rootless, units under `/etc/containers/systemd/` are rootful. Anywhere else (a Git checkout, say) it can't tell, so it assumes rootful (the stricter case) and says so in the summary: `mode: rootful, assumed`. Pass `--mode rootless` if your repository holds user units.
 
 ### Drop-ins
 
@@ -92,7 +92,7 @@ Drop-ins (`container.d/`, `foo-.container.d/`, `foo-bar.container.d/`) are merge
 
 ```json
 {
-  "version": "0.1.0",
+  "version": "1.0.0",
   "mode": "rootful",
   "modeAssumed": true,
   "findings": [
@@ -177,7 +177,7 @@ jobs:
       security-events: write # to upload SARIF
     steps:
       - uses: actions/checkout@v4
-      - uses: ebourgess/quadsec@v0.1.0 # pin a release tag or commit SHA
+      - uses: ebourgess/quadsec@v1.0.0 # pin a release tag or commit SHA
         id: quadsec
         with:
           path: quadlets/

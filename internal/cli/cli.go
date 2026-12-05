@@ -22,7 +22,7 @@ import (
 
 // Set with -ldflags "-X ..." by goreleaser.
 var (
-	version = "dev"
+	version = "1.0.0"
 	commit  = "none"
 	date    = "unknown"
 )

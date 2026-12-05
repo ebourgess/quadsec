@@ -330,7 +330,7 @@ func TestMixedModesAndSkippedFiles(t *testing.T) {
 
 func TestSubcommands(t *testing.T) {
 	out, _, code := run(t, "", "version")
-	if code != 0 || !strings.HasPrefix(out, "quadsec dev (commit none, built unknown)") {
+	if code != 0 || !strings.HasPrefix(out, "quadsec 1.0.0 (commit none, built unknown)") {
 		t.Errorf("version: %d %q", code, out)
 	}
 	out, _, code = run(t, "", "rules")
